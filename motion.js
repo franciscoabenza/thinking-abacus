@@ -1,18 +1,6 @@
 (() => {
   const PAPER = '#f6f6f6';
   const INK = '#101010';
-  const names = {
-    epistemology: 'Augmented Epistemology',
-    decision: 'Decision Making',
-    agentic: 'Agentic Applications',
-    behavioural: 'Behavioural Software',
-    hci: 'HCI',
-    meta: 'Meta-Learning',
-    ux: 'UX',
-    ai: 'AI',
-    forecasting: 'Forecasting'
-  };
-
   const tiles = Array.from(document.querySelectorAll('.tile')).map(button => ({
     button,
     mode: button.dataset.mode,
@@ -20,23 +8,34 @@
     ctx: button.querySelector('canvas').getContext('2d')
   }));
   const mosaic = document.querySelector('.mosaic');
-  const takeover = document.getElementById('takeover');
-  const fullCanvas = takeover.querySelector('canvas');
-  const fullCtx = fullCanvas.getContext('2d');
-  const fullTitle = document.getElementById('takeover-title');
-  const closeButton = document.getElementById('takeover-close');
-  const hint = document.getElementById('takeover-hint');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const precisePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const narrowScreen = window.matchMedia('(max-width: 720px)');
   const pointer = { x: .5, y: .45 };
   const pattern = makeCellularPattern(160, 160);
+  const layouts = {
+    desktop: {
+      columns: 12, rows: 3,
+      positions: {
+        epistemology: [1, 5, 1, 2], decision: [6, 3, 1, 1], agentic: [9, 4, 1, 1],
+        behavioural: [6, 3, 2, 1], hci: [9, 2, 2, 1], meta: [11, 2, 2, 1],
+        ux: [1, 3, 3, 1], ai: [4, 3, 3, 1], forecasting: [7, 6, 3, 1]
+      }
+    },
+    mobile: {
+      columns: 2, rows: 6,
+      positions: {
+        epistemology: [1, 2, 1, 2], decision: [1, 1, 3, 1], agentic: [2, 1, 3, 1],
+        behavioural: [1, 1, 4, 1], hci: [2, 1, 4, 1], meta: [1, 1, 5, 1],
+        ux: [2, 1, 5, 1], ai: [1, 1, 6, 1], forecasting: [2, 1, 6, 1]
+      }
+    }
+  };
   let activeMode = null;
   let activeTile = null;
   let pinned = false;
-  let suppressFocus = false;
-  let suppressHoverUntil = 0;
   let lastPreview = 0;
-  let lastFull = 0;
+  let lastActive = 0;
 
   function resizeCanvas(canvas) {
     const rect = canvas.getBoundingClientRect();
@@ -50,14 +49,14 @@
     return { width: rect.width, height: rect.height, dpr };
   }
 
-  function renderCanvas(canvas, ctx, mode, time, compact) {
+  function renderCanvas(canvas, ctx, mode, time, compact, focused = false) {
     const { width, height, dpr } = resizeCanvas(canvas);
     if (width < 2 || height < 2) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawScene(ctx, mode, width, height, time, compact);
+    drawScene(ctx, mode, width, height, time, compact, focused);
   }
 
-  function drawScene(ctx, mode, w, h, t, compact) {
+  function drawScene(ctx, mode, w, h, t, compact, focused) {
     const dark = mode === 'behavioural' || mode === 'ai';
     ctx.save();
     ctx.globalAlpha = 1;
@@ -68,11 +67,11 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     switch (mode) {
-      case 'epistemology': drawEpistemology(ctx, w, h, t, compact); break;
+      case 'epistemology': drawEpistemology(ctx, w, h, t, compact, focused); break;
       case 'decision': drawDecision(ctx, w, h, t, compact); break;
       case 'agentic': drawAgentic(ctx, w, h, t, compact); break;
       case 'behavioural': drawBehavioural(ctx, w, h, t, compact); break;
-      case 'hci': drawHCI(ctx, w, h, t, compact); break;
+      case 'hci': drawHCI(ctx, w, h, t, compact, focused); break;
       case 'meta': drawMeta(ctx, w, h, t, compact); break;
       case 'ux': drawUX(ctx, w, h, t, compact); break;
       case 'ai': drawAI(ctx, w, h, t, compact); break;
@@ -82,11 +81,11 @@
   }
 
   // Two independently moving signals make a third structure at their overlap.
-  function drawEpistemology(ctx, w, h, t, compact) {
+  function drawEpistemology(ctx, w, h, t, compact, focused) {
     const step = compact ? 15 : 19;
     const reach = compact ? .65 : 1;
-    const cx = pointer.x * w;
-    const cy = pointer.y * h;
+    const cx = (focused ? pointer.x : .5) * w;
+    const cy = (focused ? pointer.y : .45) * h;
     for (let y = step * .5; y < h; y += step) {
       for (let x = step * .5; x < w; x += step) {
         const px = x / w;
@@ -168,10 +167,10 @@
   }
 
   // The field makes room for the person moving through it.
-  function drawHCI(ctx, w, h, t, compact) {
+  function drawHCI(ctx, w, h, t, compact, focused) {
     const lines = compact ? 17 : 36;
-    const px = compact ? w * .62 : pointer.x * w;
-    const py = compact ? h * .37 : pointer.y * h;
+    const px = focused ? pointer.x * w : w * .62;
+    const py = focused ? pointer.y * h : h * .37;
     const radius = Math.max(w, h) * (compact ? .35 : .23);
     ctx.lineWidth = compact ? 1 : 1.25;
     for (let i = 0; i < lines; i++) {
@@ -188,7 +187,7 @@
       }
       ctx.stroke();
     }
-    if (!compact) {
+    if (focused) {
       ctx.globalAlpha = 1;
       ctx.beginPath();
       ctx.arc(px, py, 5, 0, Math.PI * 2);
@@ -306,66 +305,79 @@
     return result;
   }
 
-  function show(mode, button, pin) {
+  function updateGrid() {
+    const layout = narrowScreen.matches ? layouts.mobile : layouts.desktop;
+    const columns = Array(layout.columns).fill(1);
+    const rows = Array(layout.rows).fill(1);
+    if (activeMode) {
+      const [column, columnSpan, row, rowSpan] = layout.positions[activeMode];
+      const columnWeight = narrowScreen.matches ? 1.12 : 1.65;
+      const rowWeight = narrowScreen.matches ? (rowSpan > 1 ? 1.4 : 1.7) : (rowSpan > 1 ? 1.32 : 1.58);
+      for (let i = column - 1; i < column - 1 + columnSpan; i++) columns[i] = columnWeight;
+      for (let i = row - 1; i < row - 1 + rowSpan; i++) rows[i] = rowWeight;
+    }
+    mosaic.style.gridTemplateColumns = columns.map(weight => weight + 'fr').join(' ');
+    mosaic.style.gridTemplateRows = rows.map(weight => weight + 'fr').join(' ');
+    mosaic.classList.toggle('has-active', Boolean(activeMode));
+    for (const tile of tiles) {
+      const selected = tile.mode === activeMode;
+      tile.button.classList.toggle('is-active', selected);
+      tile.button.setAttribute('aria-pressed', String(selected));
+    }
+  }
+
+  function activate(mode, button, pin) {
     if (pinned && !pin) return;
+    if (pinned && pin && activeMode === mode) {
+      clearActive();
+      return;
+    }
     activeMode = mode;
     activeTile = button;
     pinned = Boolean(pin);
-    fullTitle.textContent = names[mode];
-    hint.textContent = mode === 'hci' ? 'Move to reshape' : 'Move to explore';
-    takeover.classList.toggle('is-dark', mode === 'behavioural' || mode === 'ai');
-    takeover.classList.toggle('is-pinned', pinned);
-    takeover.classList.add('is-visible');
-    takeover.setAttribute('aria-hidden', 'false');
-    document.body.classList.toggle('field-open', pinned);
-    renderCanvas(fullCanvas, fullCtx, mode, reducedMotion.matches ? 1.3 : performance.now() / 1000, false);
-    if (pin) closeButton.focus({ preventScroll: true });
+    updateGrid();
+    if (reducedMotion.matches) renderStatic();
   }
 
-  function hide() {
-    const wasPinned = pinned;
-    const source = activeTile;
+  function clearActive() {
     activeMode = null;
     activeTile = null;
     pinned = false;
-    if (wasPinned) suppressHoverUntil = performance.now() + 300;
-    takeover.classList.remove('is-visible', 'is-pinned', 'is-dark');
-    takeover.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('field-open');
-    if (wasPinned && source) {
-      suppressFocus = true;
-      source.focus({ preventScroll: true });
-      queueMicrotask(() => { suppressFocus = false; });
-    }
+    updateGrid();
+    if (reducedMotion.matches) renderStatic();
   }
 
   for (const tile of tiles) {
     tile.button.addEventListener('pointerenter', event => {
-      if (performance.now() < suppressHoverUntil) return;
-      if (precisePointer.matches && (event.pointerType === 'mouse' || event.pointerType === 'pen')) show(tile.mode, tile.button, false);
+      if (precisePointer.matches && (event.pointerType === 'mouse' || event.pointerType === 'pen')) activate(tile.mode, tile.button, false);
     });
     tile.button.addEventListener('focus', () => {
-      if (!pinned && !suppressFocus) show(tile.mode, tile.button, false);
+      if (!pinned) activate(tile.mode, tile.button, false);
     });
-    tile.button.addEventListener('blur', () => {
-      if (!pinned && activeTile === tile.button) hide();
-    });
-    tile.button.addEventListener('click', () => show(tile.mode, tile.button, true));
+    tile.button.addEventListener('click', () => activate(tile.mode, tile.button, true));
   }
   mosaic.addEventListener('pointerleave', () => {
-    if (!pinned && activeMode) hide();
+    if (!pinned && activeMode) clearActive();
   });
-  closeButton.addEventListener('click', hide);
+  mosaic.addEventListener('focusout', event => {
+    if (!pinned && !mosaic.contains(event.relatedTarget)) clearActive();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (pinned && !mosaic.contains(event.target)) clearActive();
+  });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && activeMode) hide();
+    if (event.key === 'Escape' && activeMode) clearActive();
   });
   window.addEventListener('pointermove', event => {
-    pointer.x = Math.max(0, Math.min(1, event.clientX / window.innerWidth));
-    pointer.y = Math.max(0, Math.min(1, event.clientY / window.innerHeight));
+    if (!activeTile) return;
+    const rect = activeTile.getBoundingClientRect();
+    pointer.x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    pointer.y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
   }, { passive: true });
   window.addEventListener('resize', () => {
+    updateGrid();
     lastPreview = 0;
-    lastFull = 0;
+    lastActive = 0;
     if (reducedMotion.matches) renderStatic();
   });
   reducedMotion.addEventListener('change', () => {
@@ -373,24 +385,27 @@
   });
 
   function renderStatic() {
-    for (const tile of tiles) renderCanvas(tile.canvas, tile.ctx, tile.mode, 1.3, true);
-    if (activeMode) renderCanvas(fullCanvas, fullCtx, activeMode, 1.3, false);
+    for (const tile of tiles) renderCanvas(tile.canvas, tile.ctx, tile.mode, 1.3, true, tile.mode === activeMode);
   }
 
   function animate(now) {
     if (!reducedMotion.matches && document.visibilityState === 'visible') {
       if (now - lastPreview > 65) {
-        for (const tile of tiles) renderCanvas(tile.canvas, tile.ctx, tile.mode, now / 1000, true);
+        for (const tile of tiles) {
+          if (tile.mode !== activeMode) renderCanvas(tile.canvas, tile.ctx, tile.mode, now / 1000, true);
+        }
         lastPreview = now;
       }
-      if (activeMode && now - lastFull > 32) {
-        renderCanvas(fullCanvas, fullCtx, activeMode, now / 1000, false);
-        lastFull = now;
+      if (activeMode && now - lastActive > 32) {
+        const tile = tiles.find(item => item.mode === activeMode);
+        renderCanvas(tile.canvas, tile.ctx, tile.mode, now / 1000, true, true);
+        lastActive = now;
       }
     }
     requestAnimationFrame(animate);
   }
 
+  updateGrid();
   renderStatic();
   requestAnimationFrame(animate);
 })();
