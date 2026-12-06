@@ -19,47 +19,16 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 ::selection { color: var(--paper); background: var(--ink); }
 
-.site-header {
-  min-height: 65px;
-  padding: 0 clamp(20px, 3vw, 48px);
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  align-items: center;
-  column-gap: 24px;
-  border-bottom: var(--rule);
-}
-.wordmark {
-  width: fit-content;
-  font-size: 15px;
-  font-weight: 900;
-  line-height: .88;
-  letter-spacing: -.075em;
-  white-space: nowrap;
-}
-.wordmark span { display: block; }
-.header-note, .site-header nav, .hero-topline, .hero-direction, .section-bar, .site-footer {
-  font-family: "Courier New", Courier, monospace;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-}
-.header-note { justify-self: center; }
-.site-header nav { display: flex; gap: clamp(20px, 3vw, 48px); align-items: center; }
-.site-header a:hover, .site-header a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
-
 .hero {
-  min-height: min(670px, 68vh);
-  padding: 28px clamp(20px, 3vw, 48px) 25px;
+  min-height: min(610px, 70vh);
+  padding: clamp(22px, 3vw, 48px) clamp(20px, 3vw, 48px) 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-bottom: var(--rule);
 }
-.hero-topline, .hero-bottomline { display: flex; justify-content: space-between; align-items: flex-start; }
-.hero-index { letter-spacing: -.1em; font-size: 18px; line-height: 12px; }
 .hero h1 {
-  margin: 36px 0 46px;
+  margin: 0;
   font-size: clamp(5.5rem, 16vw, 15rem);
   font-weight: 900;
   line-height: .77;
@@ -69,28 +38,16 @@ button { font: inherit; }
 .hero h1 > span { display: block; white-space: nowrap; }
 .hero h1 > span + span { margin-top: .11em; }
 .full-stop { letter-spacing: -.12em; }
-.hero-bottomline { align-items: end; gap: 24px; }
-.hero-bottomline p {
+.hero-subtitle {
   margin: 0;
-  max-width: 430px;
-  font-size: clamp(20px, 2.4vw, 32px);
+  max-width: 520px;
+  font-size: clamp(22px, 2.4vw, 32px);
   font-weight: 500;
-  line-height: 1.06;
+  line-height: 1.04;
   letter-spacing: -.04em;
 }
-.hero-direction { text-align: right; }
 
-.disciplines { padding: 0 clamp(20px, 3vw, 48px) clamp(36px, 5vw, 72px); }
-.section-bar {
-  min-height: 70px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-}
-.section-bar h2, .section-bar p { margin: 0; font: inherit; }
-.section-bar h2 { font-size: 15px; }
-.touch-instruction { display: none; }
+.disciplines { padding: clamp(18px, 2vw, 28px) clamp(20px, 3vw, 48px) clamp(36px, 5vw, 72px); }
 .mosaic {
   display: grid;
   height: clamp(570px, 51vw, 810px);
@@ -163,35 +120,22 @@ button { font: inherit; }
 .tile--ai { grid-column: 4 / span 3; grid-row: 3; }
 .tile--forecasting { grid-column: 7 / span 6; grid-row: 3; }
 
-.closing {
-  padding: clamp(30px, 5vw, 72px) clamp(20px, 3vw, 48px) clamp(44px, 7vw, 100px);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 32px;
+.site-footer {
+  padding: clamp(36px, 5vw, 72px) clamp(20px, 3vw, 48px) clamp(48px, 6vw, 88px);
   border-top: var(--rule);
 }
-.closing p, .closing a {
-  margin: 0;
-  font-size: clamp(28px, 4vw, 62px);
+.site-footer a {
+  display: inline-block;
+  border-bottom: 3px solid currentColor;
+  font-size: clamp(32px, 5vw, 72px);
   font-weight: 800;
   line-height: .97;
   letter-spacing: -.07em;
 }
-.closing a { border-bottom: 3px solid var(--ink); white-space: nowrap; }
-.closing a:hover, .closing a:focus-visible { background: var(--ink); color: var(--paper); }
-.site-footer {
-  min-height: 54px;
-  padding: 0 clamp(20px, 3vw, 48px);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  border-top: var(--rule);
-}
+.site-footer a:hover, .site-footer a:focus-visible { background: var(--ink); color: var(--paper); }
 
 @media (max-width: 950px) {
-  .hero { min-height: 570px; }
+  .hero { min-height: min(570px, 70vh); }
   .hero h1 { font-size: clamp(5.2rem, 15vw, 10rem); }
   .mosaic { height: 630px; }
   .tile-name { font-size: clamp(21px, 2.9vw, 31px); }
@@ -199,12 +143,8 @@ button { font: inherit; }
   .tile--meta.is-active .tile-name { transform: scale(1.13); }
 }
 @media (max-width: 720px) {
-  .site-header { grid-template-columns: 1fr auto; min-height: 58px; }
-  .header-note { display: none; }
-  .site-header nav { gap: 18px; font-size: 11px; }
-  .hero { min-height: min(560px, 72vh); }
+  .hero { min-height: min(540px, 70vh); }
   .hero h1 { font-size: clamp(3.9rem, 15vw, 6.5rem); }
-  .hero-direction { display: none; }
   .mosaic { height: 1146px; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
   .tile--epistemology { grid-column: 1 / span 2; grid-row: 1 / span 2; }
   .tile--decision { grid-column: 1; grid-row: 3; }
@@ -223,32 +163,24 @@ button { font: inherit; }
   .tile--hci.is-active .tile-name,
   .tile--ux.is-active .tile-name,
   .tile--ai.is-active .tile-name { transform: scale(1.55); }
-  .closing { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 440px) {
-  .site-header { padding-inline: 16px; }
-  .site-header nav { gap: 12px; font-size: 10px; }
   .hero { min-height: 460px; padding: 22px 16px; }
-  .hero-topline { font-size: 10px; }
   .hero h1 { font-size: 20vw; }
-  .hero-bottomline p { font-size: 24px; }
-  .disciplines { padding: 0 16px 34px; }
-  .section-bar { min-height: 60px; font-size: 10px; }
-  .section-bar h2 { font-size: 12px; }
+  .hero-subtitle { font-size: 24px; }
+  .disciplines { padding: 16px 16px 34px; }
   .mosaic { height: 996px; }
   .tile { padding: 14px; }
   .tile-name { font-size: clamp(21px, 5.9vw, 23px); }
   .tile--meta .tile-name { font-size: 21px; }
   .tile--epistemology .tile-name { font-size: 40px; }
-  .closing { padding: 36px 16px 58px; }
-  .closing p, .closing a { font-size: 32px; }
-  .site-footer { padding-inline: 16px; font-size: 10px; }
+  .site-footer { padding: 36px 16px 58px; }
+  .site-footer a { font-size: 32px; }
   .tile.is-active .tile-name { transform: scale(1.12); }
   .tile--hci.is-active .tile-name,
   .tile--ux.is-active .tile-name,
   .tile--ai.is-active .tile-name { transform: scale(1.5); }
 }
-@media (hover: none) { .desktop-instruction { display: none; } .touch-instruction { display: inline; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .mosaic, .tile canvas, .tile-name { transition: none; }
