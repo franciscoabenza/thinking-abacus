@@ -20,7 +20,7 @@ button { font: inherit; }
 ::selection { color: var(--paper); background: var(--ink); }
 
 .hero {
-  min-height: min(610px, 70vh);
+  min-height: min(560px, 66vh);
   padding: clamp(22px, 3vw, 48px) clamp(20px, 3vw, 48px) 28px;
   display: flex;
   flex-direction: column;
@@ -36,18 +36,19 @@ button { font: inherit; }
   transform: translateX(-.055em);
 }
 .hero h1 > span { display: block; white-space: nowrap; }
-.hero h1 > span + span { margin-top: .11em; }
+.hero h1 > span + span { margin-top: .075em; }
 .full-stop { letter-spacing: -.12em; }
 .hero-subtitle {
   margin: 0;
   max-width: 520px;
-  font-size: clamp(22px, 2.4vw, 32px);
+  font-size: clamp(22px, 2.15vw, 30px);
   font-weight: 500;
-  line-height: 1.04;
+  line-height: 1.12;
   letter-spacing: -.04em;
 }
+.hero-subtitle span { color: #777; }
 
-.disciplines { padding: clamp(18px, 2vw, 28px) clamp(20px, 3vw, 48px) clamp(36px, 5vw, 72px); }
+.disciplines { padding: clamp(12px, 1.5vw, 22px) clamp(20px, 3vw, 48px) clamp(36px, 5vw, 72px); }
 .mosaic {
   display: grid;
   height: clamp(570px, 51vw, 810px);
@@ -123,6 +124,7 @@ button { font: inherit; }
 .site-footer {
   padding: clamp(36px, 5vw, 72px) clamp(20px, 3vw, 48px) clamp(48px, 6vw, 88px);
   border-top: var(--rule);
+  text-align: right;
 }
 .site-footer a {
   display: inline-block;
@@ -135,7 +137,7 @@ button { font: inherit; }
 .site-footer a:hover, .site-footer a:focus-visible { background: var(--ink); color: var(--paper); }
 
 @media (max-width: 950px) {
-  .hero { min-height: min(570px, 70vh); }
+  .hero { min-height: min(530px, 66vh); }
   .hero h1 { font-size: clamp(5.2rem, 15vw, 10rem); }
   .mosaic { height: 630px; }
   .tile-name { font-size: clamp(21px, 2.9vw, 31px); }
@@ -143,7 +145,7 @@ button { font: inherit; }
   .tile--meta.is-active .tile-name { transform: scale(1.13); }
 }
 @media (max-width: 720px) {
-  .hero { min-height: min(540px, 70vh); }
+  .hero { min-height: min(500px, 66vh); }
   .hero h1 { font-size: clamp(3.9rem, 15vw, 6.5rem); }
   .mosaic { height: 1146px; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
   .tile--epistemology { grid-column: 1 / span 2; grid-row: 1 / span 2; }
@@ -165,7 +167,7 @@ button { font: inherit; }
   .tile--ai.is-active .tile-name { transform: scale(1.55); }
 }
 @media (max-width: 440px) {
-  .hero { min-height: 460px; padding: 22px 16px; }
+  .hero { min-height: 430px; padding: 22px 16px; }
   .hero h1 { font-size: 20vw; }
   .hero-subtitle { font-size: 24px; }
   .disciplines { padding: 16px 16px 34px; }
