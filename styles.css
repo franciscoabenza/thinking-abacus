@@ -1,0 +1,189 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f6f6;
+  --ink: #101010;
+  --rule: 1px solid var(--ink);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+::selection { color: var(--paper); background: var(--ink); }
+
+.hero {
+  min-height: min(560px, 66vh);
+  padding: clamp(22px, 3vw, 48px) clamp(20px, 3vw, 48px) 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-bottom: var(--rule);
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(5.5rem, 16vw, 15rem);
+  font-weight: 900;
+  line-height: .77;
+  letter-spacing: -.105em;
+  transform: translateX(-.055em);
+}
+.hero h1 > span { display: block; white-space: nowrap; }
+.hero h1 > span + span { margin-top: .075em; }
+.full-stop { letter-spacing: -.12em; }
+.hero-subtitle {
+  margin: 0;
+  max-width: 520px;
+  font-size: clamp(22px, 2.15vw, 30px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+.hero-subtitle span { color: #777; }
+
+.disciplines { padding: clamp(12px, 1.5vw, 22px) clamp(20px, 3vw, 48px) clamp(36px, 5vw, 72px); }
+.mosaic {
+  display: grid;
+  height: clamp(570px, 51vw, 810px);
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1px;
+  padding: 1px;
+  background: var(--ink);
+  transition: grid-template-columns 620ms cubic-bezier(.22, 1, .36, 1), grid-template-rows 620ms cubic-bezier(.22, 1, .36, 1);
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: clamp(14px, 1.6vw, 24px);
+  display: flex;
+  align-items: flex-end;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: var(--paper);
+  cursor: crosshair;
+  isolation: isolate;
+}
+.tile--dark { color: var(--paper); background: var(--ink); }
+.tile canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: .55;
+  transition: opacity 460ms ease, transform 620ms cubic-bezier(.22, 1, .36, 1);
+}
+.tile-name {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  padding: 4px 8px 2px 0;
+  background: var(--paper);
+  font-size: clamp(23px, 2.4vw, 39px);
+  line-height: .94;
+  font-weight: 800;
+  letter-spacing: -.07em;
+  transform-origin: left bottom;
+  transition: transform 620ms cubic-bezier(.22, 1, .36, 1), opacity 460ms ease;
+}
+.tile--dark .tile-name { background: var(--ink); }
+.mosaic.has-active .tile:not(.is-active) canvas { opacity: .31; }
+.mosaic.has-active .tile:not(.is-active) .tile-name { opacity: .82; }
+.tile.is-active canvas { opacity: .95; transform: scale(1.035); }
+.tile.is-active .tile-name { transform: scale(1.32); }
+.tile--epistemology.is-active .tile-name { transform: scale(1.2); }
+.tile--meta.is-active .tile-name { transform: scale(1.35); }
+.tile--hci.is-active .tile-name,
+.tile--ux.is-active .tile-name,
+.tile--ai.is-active .tile-name { transform: scale(1.8); }
+.tile:focus-visible { outline: 3px solid var(--ink); outline-offset: -7px; z-index: 1; }
+.tile--epistemology { grid-column: 1 / span 5; grid-row: 1 / span 2; }
+.tile--epistemology .tile-name { font-size: clamp(34px, 3.7vw, 65px); }
+.tile--decision { grid-column: 6 / span 3; grid-row: 1; }
+.tile--agentic { grid-column: 9 / span 4; grid-row: 1; }
+.tile--behavioural { grid-column: 6 / span 3; grid-row: 2; }
+.tile--hci { grid-column: 9 / span 2; grid-row: 2; }
+.tile--meta { grid-column: 11 / span 2; grid-row: 2; }
+.tile--meta .tile-name { font-size: clamp(20px, 1.8vw, 28px); }
+.tile--ux { grid-column: 1 / span 3; grid-row: 3; }
+.tile--ai { grid-column: 4 / span 3; grid-row: 3; }
+.tile--forecasting { grid-column: 7 / span 6; grid-row: 3; }
+
+.site-footer {
+  padding: clamp(36px, 5vw, 72px) clamp(20px, 3vw, 48px) clamp(48px, 6vw, 88px);
+  border-top: var(--rule);
+  text-align: right;
+}
+.site-footer a {
+  display: inline-block;
+  border-bottom: 3px solid currentColor;
+  font-size: clamp(32px, 5vw, 72px);
+  font-weight: 800;
+  line-height: .97;
+  letter-spacing: -.07em;
+}
+.site-footer a:hover, .site-footer a:focus-visible { background: var(--ink); color: var(--paper); }
+
+@media (max-width: 950px) {
+  .hero { min-height: min(530px, 66vh); }
+  .hero h1 { font-size: clamp(5.2rem, 15vw, 10rem); }
+  .mosaic { height: 630px; }
+  .tile-name { font-size: clamp(21px, 2.9vw, 31px); }
+  .tile--epistemology .tile-name { font-size: clamp(29px, 4vw, 44px); }
+  .tile--meta.is-active .tile-name { transform: scale(1.13); }
+}
+@media (max-width: 720px) {
+  .hero { min-height: min(500px, 66vh); }
+  .hero h1 { font-size: clamp(3.9rem, 15vw, 6.5rem); }
+  .mosaic { height: 1146px; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(6, 1fr); }
+  .tile--epistemology { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+  .tile--decision { grid-column: 1; grid-row: 3; }
+  .tile--agentic { grid-column: 2; grid-row: 3; }
+  .tile--behavioural { grid-column: 1; grid-row: 4; }
+  .tile--hci { grid-column: 2; grid-row: 4; }
+  .tile--meta { grid-column: 1; grid-row: 5; }
+  .tile--ux { grid-column: 2; grid-row: 5; }
+  .tile--ai { grid-column: 1; grid-row: 6; }
+  .tile--forecasting { grid-column: 2; grid-row: 6; }
+  .tile--epistemology .tile-name { font-size: clamp(35px, 7vw, 54px); }
+  .tile--meta .tile-name { font-size: clamp(22px, 4vw, 31px); }
+  .tile-name { font-size: clamp(22px, 4vw, 31px); }
+  .tile.is-active .tile-name { transform: scale(1.14); }
+  .tile--epistemology.is-active .tile-name { transform: scale(1.08); }
+  .tile--hci.is-active .tile-name,
+  .tile--ux.is-active .tile-name,
+  .tile--ai.is-active .tile-name { transform: scale(1.55); }
+}
+@media (max-width: 440px) {
+  .hero { min-height: 430px; padding: 22px 16px; }
+  .hero h1 { font-size: 20vw; }
+  .hero-subtitle { font-size: 24px; }
+  .disciplines { padding: 16px 16px 34px; }
+  .mosaic { height: 996px; }
+  .tile { padding: 14px; }
+  .tile-name { font-size: clamp(21px, 5.9vw, 23px); }
+  .tile--meta .tile-name { font-size: 21px; }
+  .tile--epistemology .tile-name { font-size: 40px; }
+  .site-footer { padding: 36px 16px 58px; }
+  .site-footer a { font-size: 32px; }
+  .tile.is-active .tile-name { transform: scale(1.12); }
+  .tile--hci.is-active .tile-name,
+  .tile--ux.is-active .tile-name,
+  .tile--ai.is-active .tile-name { transform: scale(1.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mosaic, .tile canvas, .tile-name { transition: none; }
+}
