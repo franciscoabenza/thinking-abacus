@@ -25,7 +25,6 @@ button { font: inherit; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-bottom: var(--rule);
 }
 .hero h1 {
   margin: 0;
@@ -74,7 +73,6 @@ button { font: inherit; }
   cursor: crosshair;
   isolation: isolate;
 }
-.tile--dark { color: var(--paper); background: var(--ink); }
 .tile canvas {
   position: absolute;
   inset: 0;
@@ -98,7 +96,6 @@ button { font: inherit; }
   transform-origin: left bottom;
   transition: transform 620ms cubic-bezier(.22, 1, .36, 1), opacity 460ms ease;
 }
-.tile--dark .tile-name { background: var(--ink); }
 .mosaic.has-active .tile:not(.is-active) canvas { opacity: .31; }
 .mosaic.has-active .tile:not(.is-active) .tile-name { opacity: .82; }
 .tile.is-active canvas { opacity: .95; transform: scale(1.035); }
@@ -123,7 +120,6 @@ button { font: inherit; }
 
 .site-footer {
   padding: clamp(36px, 5vw, 72px) clamp(20px, 3vw, 48px) clamp(48px, 6vw, 88px);
-  border-top: var(--rule);
   text-align: right;
 }
 .site-footer a {

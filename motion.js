@@ -57,13 +57,12 @@
   }
 
   function drawScene(ctx, mode, w, h, t, compact, focused) {
-    const dark = mode === 'behavioural' || mode === 'ai';
     ctx.save();
     ctx.globalAlpha = 1;
-    ctx.fillStyle = dark ? INK : PAPER;
+    ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = dark ? PAPER : INK;
-    ctx.strokeStyle = dark ? PAPER : INK;
+    ctx.fillStyle = INK;
+    ctx.strokeStyle = INK;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     switch (mode) {
