@@ -11,7 +11,7 @@ function paintGarden(edition) {
   const PI=Math.PI, sin=Math.sin, cos=Math.cos, atan=Math.atan2
   const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
   const r=(a=1)=>a*rand(), range=(a,b)=>a+r(b-a), pick=a=>a[Math.floor(r(a.length))]
-  const motions=[]
+  const motions=[],twigs=[]
   // A loaded brush: bent belly, broken ends and a narrow ridge catching the light.
   function dab(x,y,a,l,w,color,bend=0,detail=true) {
     const dx=cos(a),dy=sin(a)
@@ -124,8 +124,9 @@ function paintGarden(edition) {
         return b+.5*f*(d-a+f*(2*a-5*b+4*d-e+f*(3*(b-d)+e-a)))
       })
     }
-    const count=points.length*10
+    const count=points.length*10,thin=kind&&width<15
     const path=Array.from({length:count+1},(_,i)=>at(i/count))
+    if(thin)twigs.push([path,width,motions.length])
     for(let j=0;j<3;j++){
       base();c.lineCap='round'
       for(let i=0;i<count;i++){
@@ -143,7 +144,7 @@ function paintGarden(edition) {
         let l=Math.min(49,Math.hypot(path[i+2][0]-x,path[i+2][1]-y)*1.6)
         const u=x-sin(a)*off,v=y+cos(a)*off,col=pick(pal)
         dab(u,v,a,l,w,col,w*sin(phase+t*26)*.55,width>17)
-        if(rand()<.09)motions.push([u,v,a,l,w,col,kind?1:2])
+        if(rand()<.09)motions.push([u,v,a,l,w,col,kind?1:2,u,v,thin?0:kind*t*Math.min(1,14/width)])
       }
     }
   }
@@ -163,6 +164,9 @@ function paintGarden(edition) {
     [[[462,445],[513,355],[599,301],[619,157]],25],
     [[[448,374],[349,347],[329,244],[194,195]],23]
   ])branch(pts,w,1)
+  // The painting before its twigs: what shows again when one bends away.
+  const plate=document.createElement('canvas');plate.width=oil.width;plate.height=oil.height
+  const pc=plate.getContext('2d');pc.drawImage(oil,0,0)
   function spray(x,y,a,len,w,depth,pal) {
     const b=a+range(-.6,.6),u=x+cos(b)*len,v=y+sin(b)*len
     branch([[x,y],[x+cos(a)*len*.52,y+sin(a)*len*.52],[u,v]],w,1)
@@ -172,6 +176,7 @@ function paintGarden(edition) {
     }else tuft(u,v,b,len*.98+17,pal)
   }
   function tuft(x,y,a,size,pal) {
+    const hx=x-cos(a)*size*.9,hy=y-sin(a)*size*.9
     for(let i=0;i<102;i++) {
       const t=r(2*PI),d=Math.sqrt(rand())*size,xx=cos(t)*d,yy=sin(t)*d*.64
       const u=x+xx*cos(a)-yy*sin(a),v=y+xx*sin(a)+yy*cos(a)
@@ -179,7 +184,7 @@ function paintGarden(edition) {
       const l=range(9,33)*Math.min(size/45,1.3),w=l*range(.17,.43)
       const col=pick(i<29?dark:i<55?bark:pal)
       dab(u,v,theta,l,w,col,w*range(-.75,.75))
-      if(i>55&&i%4===0)motions.push([u,v,theta,l,w,col,0])
+      if(i>55&&i%4===0)motions.push([u,v,theta,l,w,col,0,hx,hy,Math.hypot(u-hx,v-hy)/size/1.9])
     }
   }
   ;[
@@ -204,72 +209,122 @@ function paintGarden(edition) {
     pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=rand()<.5?0:255;pixels.data[i+3]=r(21)
   }
   gc.putImageData(pixels,0,0);c.fillStyle=c.createPattern(grain,'repeat');c.fillRect(-740,0,1740,1920)
+  pc.setTransform(scale,0,0,scale,740*scale,0);pc.fillStyle=pc.createPattern(grain,'repeat');pc.fillRect(-740,0,1740,1920)
   c=wind.getContext('2d')
   let start=performance.now()-900,gusts=[],gesture=null,still=false
-  const LIFE=2800
-  // Each touch opens a gust from its point; touches in quick succession also give it a direction and strength.
+  const LIFE=1900
+  const mix=(col,to,f)=>'rgb('+[1,3,5].map((i,k)=>Math.round(parseInt(col.slice(i,i+2),16)*(1-f)+to[k]*f))+')'
+  // Every mobile stroke is a damped spring: p is its lean, q its speed (in units of lean).
+  // Strokes buried under a later tuft stay put: lifting them would drag hidden paint to the surface.
+  const buried=([x,y,,,,,,hx],i)=>motions.slice(i+1).some(m=>m[6]===0&&m[7]!==hx&&Math.hypot(m[0]-x,m[1]-y)<18)
+  // Leaves share the wind felt at their tuft's hinge; long ones are softer, twigs softest and last.
+  const bodies=motions.filter((m,i)=>m[9]>.2&&!buried(m,i)).map(([x,y,a,l,w,col,k,hx,hy,lever])=>{
+    const grain=sin(x*12.9+y*78.2),warm=parseInt(col.slice(1,3),16)>parseInt(col.slice(3,5),16)
+    return {x,y,a,l,w,col,k,hx,hy,lever,grain,px:0,py:0,qx:0,qy:0,
+      stiff:k?5.6:10.4-l*.07+grain*.4,damp:k?.36:.29,lag:k*230+l*2+40*sin(hy*.013),
+      shade:mix(col,warm?[132,40,28]:[6,22,62],.55),lit:[.14,.26,.38,.5].map(f=>mix(col,k?[255,196,96]:[255,240,190],f))}
+  }).sort((a,b)=>b.k-a.k)
+  // A thin twig bows as one piece, held at its fork and at its tuft. Parts under foliage are left alone.
+  const bows=twigs.map(([path,width,from],n)=>{
+    const [x,y]=path[0],[u,v]=path[path.length-1],a=atan(v-y,u-x),leaves=motions.slice(from).filter(m=>m[6]===0)
+    const open=path.map(([x,y])=>!leaves.some(m=>Math.hypot(m[0]-x,m[1]-y)<17)),parts=[]
+    for(let i=0;i<path.length-2;i+=2){
+      const t=i/(path.length-1)
+      // Only stretches of some length: a lone gap between leaves would show as a stray mark.
+      if([0,2,4,6].some(k=>i>=k&&open.slice(i-k,i-k+8).length===8&&open.slice(i-k,i-k+8).every(Boolean)))parts.push([i,sin(PI*t),width*(1-t)**.87+1,sin(i*7+n*5)])
+    }
+    return {path,a,parts,hx:(x+u)/2,hy:(y+v)/2,reach:Math.hypot(u-x,v-y)*.13,px:0,py:0,qx:0,qy:0,stiff:6.4,damp:.24,lag:250}
+  }).filter(b=>b.parts.length)
+  function drawTwigs(lifted){
+    // Layers: the sky that was behind, a dark body, then bark bristles and broken moonlight.
+    const line=(x,y,u,v,w,color)=>{
+      c.setTransform(1,0,0,1,0,0);c.lineCap='round';c.lineWidth=w*scale;c.strokeStyle=color
+      c.beginPath();c.moveTo((x+740)*scale,y*scale);c.lineTo((u+740)*scale,v*scale);c.stroke()
+    }
+    for(let layer=0;layer<3;layer++){
+      for(const [{path,a,parts,reach,px,py},load] of lifted){
+        const lean=cos(a)*py-sin(a)*px,bow=reach*lean/(1+.3*Math.abs(lean)),nx=-sin(a)*bow,ny=cos(a)*bow
+        for(const [i,arc,w,grain] of parts){
+          const next=sin(PI*(i+2)/(path.length-1)),x=path[i][0]+nx*arc,y=path[i][1]+ny*arc,u=path[i+2][0]+nx*next,v=path[i+2][1]+ny*next
+          if(layer===0){if(Math.abs(bow*arc)>.6)line(...path[i],...path[i+2],w*1.2+2,'#17376d');continue}
+          if(layer===1){line(x,y,u,v,w*.95,'#080f26');continue}
+          const b=atan(v-y,u-x),l=Math.hypot(u-x,v-y)*1.8,side=sin(atan(238-y,708-x)-b)<0?-w:w
+          const bristle=(off,width,color)=>dab((x+u)/2-sin(b)*off,(y+v)/2+cos(b)*off,b,l,width,color,0,false)
+          bristle(.13*side,w*.2,bark[i%5]);bristle(-.2*side,w*.15,bark[(i+3)%7])
+          if(load>.4&&arc>.3&&grain>-.2)bristle(.34*side,w*.24*load,grain>.6?'#f8b645':grain>.2?'#bc7834':'#829571')
+        }
+      }
+      if(layer)continue
+      // One copy per frame: the old places, already drawn, are filled with the sky they hid.
+      c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-in';c.drawImage(plate,0,0);c.globalCompositeOperation='source-over'
+    }
+  }
+  // A tap bursts outwards; quick successive touches make a directed gust, stronger with speed.
   function blow(x,y){
     const now=performance.now(),last=gesture
     if(last&&now-last[2]<90)return
     gesture=[x,y,now]
     let dx=0,dy=0
     if(last&&now-last[2]<600){
-      const d=Math.hypot(x-last[0],y-last[1]),push=Math.min(1,d/160)
+      const d=Math.hypot(x-last[0],y-last[1]),push=Math.min(1,d/(now-last[2])/.9)
       if(d){dx=(x-last[0])/d*push;dy=(y-last[1])/d*push}
     }
-    gusts=[...gusts.slice(-3),[x,y,now,dx,dy]]
+    gusts=[...gusts,[x,y,now,dx,dy]]
   }
-  // Quick lift, slower return, one small recoil; exactly zero outside 0..1.
-  function sway(t){
-    if(t<=0||t>=1)return 0
-    return t<.24?sin(t/.24*PI/2):cos((t-.24)/.76*PI*1.5)*(1-(t-.24)/.76)
+  // Pressure as the front goes by: abrupt arrival, long exhale. The springs do the rest.
+  const pulse=(t,len)=>t<=0||t>=len?0:sin(PI*(t/len)**.6)
+  function push(s,now,elapsed){
+    let f=pulse(elapsed-(s.hx+240)*2-s.lag-90,900)*.7,fx=f,fy=f*-.3
+    for(const [gx,gy,time,dx,dy] of gusts){
+      const u=s.hx-gx,v=s.hy-gy,d=Math.hypot(u,v),speed=Math.hypot(dx,dy)
+      const ahead=(u*dx+v*dy)/(d+30),reach=1-d/(960*(1+.6*ahead))
+      if(reach<=0)continue
+      f=pulse(now-time-d*(.95-.35*ahead)-s.lag,540)*Math.min(1,reach*1.6)
+      const burst=1.25*(1-.75*speed)/(d+30)
+      fx+=f*(u*burst+dx*1.5);fy+=f*(v*burst+dy*1.5)
+    }
+    const raw=Math.hypot(fx,fy),cap=raw>1?(2.2-1.2/raw)/raw:1
+    return [fx*cap,fy*cap]
   }
   function animate() {
     if(document.hidden)return
     const now=performance.now(),elapsed=now-start
     if(elapsed>4300)start=now+range(4800,9700)
     gusts=gusts.filter(g=>now-g[2]<LIFE)
-    const passing=elapsed>=0&&elapsed<=4300
-    if(reduced.matches||(!gusts.length&&!passing)){
-      if(!still){base();c.clearRect(-740,0,1740,1920);still=true}
-      return
+    if(reduced.matches){gusts=[];for(const s of [...bows,...bodies])s.px=s.py=s.qx=s.qy=0}
+    if(!still){base();c.clearRect(-740,0,1740,1920);still=true}
+    if(reduced.matches)return
+    const lifted=[]
+    for(const s of [...bows,...bodies]){
+      const [fx,fy]=push(s,now,elapsed)
+      for(let i=0,h=s.stiff*.025;i<5;i++){
+        s.qx+=h*(fx-s.px-2*s.damp*s.qx);s.qy+=h*(fy-s.py-2*s.damp*s.qy)
+        s.px+=h*s.qx;s.py+=h*s.qy
+      }
+      // Lean plus speed never crosses zero mid-swing: paint is opaque while it moves, absent at rest.
+      const energy=Math.hypot(s.px,s.py,s.qx,s.qy)
+      if(energy>.06)lifted.push([s,Math.min(1,energy*2.2)])
+      else if(!fx&&!fy)s.px=s.py=s.qx=s.qy=0
     }
-    still=false;base();c.clearRect(-740,0,1740,1920)
-    for(const [x,y,a,l,w,col,k] of motions){
-      // Fixed per-stroke variation: a ragged front without random jitter between frames.
-      const grain=sin(x*12.9+y*78.2),lag=k*190+50*sin(y*.013)+35*grain
-      let fx=0,fy=0
-      if(passing){
-        const f=sway((elapsed-(x+240)*2-lag-90)/1050)
-        fx=f*.95;fy=f*-.3
-      }
-      for(const [gx,gy,time,dx,dy] of gusts){
-        const u=x-gx,v=y-gy,d=Math.hypot(u,v),reach=1-d/1000
-        if(reach<=0)continue
-        const f=sway((now-time-d*1.1-lag-90)/1050)*reach*1.35
-        fx+=f*(u/(d+30)+dx*1.2);fy+=f*(v/(d+30)+dy*1.2)
-      }
-      const raw=Math.hypot(fx,fy)
-      if(raw<.025)continue
-      const force=Math.min(1.5,raw),weight=k===0?1:k===1?.4:.12
-      fx*=force/raw*weight;fy*=force/raw*weight
-      // The tail stays planted while the tip turns towards the wind.
-      const turn=(cos(a)*fy-sin(a)*fx)*.65+grain*force*weight*.16,b=a+turn
-      const u=x+fx*9+(cos(b)-cos(a))*l*.5,v=y+fy*9+(sin(b)-sin(a))*l*.5
-      const wet=Math.min(1,force*2.5)
-      c.globalAlpha=wet
-      dab(x,y,a,l*1.22,w*1.5,'#0c214b',w*.1,false)
-      dab(u,v,b,l*(1.1+.12*force*weight),w*1.2,col,w*turn*1.5)
-      if(k<2&&force>.35){
-        // Impasto: a loaded ridge and a dry bristle mark, only while the paint is lifted.
-        const nx=-sin(b)*w,ny=cos(b)*w
-        c.globalAlpha=wet*(k===0?.62:.35)
-        dab(u-nx*.24,v-ny*.24,b,l*.62,w*.2,'#fff0bd',w*turn*.7,false)
-        c.globalAlpha*=.6
-        dab(u+nx*.3,v+ny*.3,b+.04*grain,l*.8,w*.13,'#061330',w*turn,false)
-      }
+    still=!lifted.length
+    const bent=lifted.filter(([s])=>s.path),strokes=lifted.filter(([s])=>!s.path)
+    if(bent.length)drawTwigs(bent)
+    // First every vacated place, in the leaf's own hue turned to shade; then the lifted paint.
+    for(const [{x,y,a,l,w,shade},load] of strokes)dab(x,y,a,l*.96,w*load,shade,0,false)
+    for(const [{x,y,a,l,w,col,k,px,py,qx,qy,grain,lever,shade,lit},load] of strokes){
+      // Twigs slide along their limb and barely leave it; leaves swing free from the hinge.
+      const along=k?(px*cos(a)+py*sin(a))*9*lever:0,travel=(k?4:19)*lever
+      const lean=(k?.07:.6)*(cos(a)*(py-.55*qy)-sin(a)*(px-.55*qx))+(k?0:grain*.14*px)
+      // The tail rides the tuft; the tip turns downwind and trails behind its own speed.
+      const turn=lean/(1+.35*Math.abs(lean)),b=a+turn,bend=-w*turn*.8,W=w*(.7+.38*load)
+      const u=x+px*travel+along*cos(a)+(cos(b)-cos(a))*l*.5,v=y+py*travel+along*sin(a)+(sin(b)-sin(a))*l*.5
+      dab(u,v,b,l*(k?1.2:1.04+.06*load),W,col,bend)
+      if(load<.45)continue
+      // Impasto under raking moonlight: strokes across its rays catch it, strokes along them stay matt.
+      const rake=sin(atan(238-v,708-u)-b),side=rake<0?-W:W,nx=-sin(b)*side,ny=cos(b)*side
+      if(!k)dab(u-nx*.26,v-ny*.26,b,l*.72,w*.14,shade,bend*.8,false)
+      dab(u+nx*.2,v+ny*.2,b,l*.62,w*(k?.5:.1+.18*load*Math.abs(rake)),lit[k?3:Math.min(3,Math.floor(rake*rake*load*4))],bend*.8,false)
     }
-    c.globalAlpha=1
   }
   setInterval(animate,125)
   return blow

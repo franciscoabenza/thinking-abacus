@@ -142,8 +142,8 @@ function instrument(tree,blow){
     document.body.classList.toggle('playing',on)
     $('#works').inert=on
     $('#play').setAttribute('aria-pressed',String(on))
-    $('#play span').textContent=on?'Stop playing':'Play the tree'
-    $('#hint').textContent=on?(innerWidth<761?'Touch. Then let go.':'Touch. Then let go. Or play keys 1–9.'):''
+    $('#play em').textContent=on?'Stop':'Play the tree'
+    $('#hint').textContent=on?(innerWidth<761?'Tap or drag across the tree':'Drag across the tree or use keys 1–9.'):''
     if(on){
       if(innerWidth<761)scrollTo({top:0,behavior:'instant'})
       note(5,ctx.currentTime,.5,.75,0)

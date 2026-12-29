@@ -6,32 +6,33 @@
   <meta name="theme-color" content="#081637">
   <meta name="referrer" content="no-referrer">
   <title>Digital Garden · Fran Abenza · Thinking Abacus</title>
-  <meta name="description" content="A playable garden of Fran Abenza’s experiments in sound, perception and decision making.">
+  <meta name="description" content="Three works by Fran Abenza. Play a tree, rotate an atlas of matter, or try a two-player game of trust.">
   <link rel="icon" href="../landing_page/frontend/resources/favicon-32.ico">
-  <link rel="stylesheet" href="garden.css">
-  <script defer src="oil.js"></script>
-  <script defer src="instrument.js"></script>
-  <script defer src="studies.js"></script>
-  <script defer src="garden.js"></script>
+  <link rel="stylesheet" href="garden.css?v=2">
+  <script defer src="oil.js?v=2"></script>
+  <script defer src="instrument.js?v=2"></script>
+  <script defer src="garden.js?v=2"></script>
 </head>
 <body>
   <header>
     <a class="brand" href="../" aria-label="Thinking Abacus home"><img alt="Thinking Abacus" src="../landing_page/frontend/resources/Vectorlogo-white-svg.svg"></a>
-    <nav aria-label="Garden">
-      <button id="about">About</button>
-      <button id="index"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 4h2m3 0h13M1 10h2m3 0h13M1 16h2m3 0h13"/></svg>Index <sup></sup></button>
-    </nav>
+    <a class="contact" href="https://cal.com/thinkingabacus/embedded-web" rel="noopener" target="_blank">Contact ↗</a>
   </header>
   <main>
     <aside>
       <div class="intro">
-        <p class="eyebrow"><span class="star" aria-hidden="true"></span>Fran Abenza</p>
-        <h1>Digital<br><em>Garden</em></h1>
-        <p class="lede">A growing collection of my experiments in sound, perception and play.</p>
-        <button id="play" class="pill" aria-pressed="false"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 9v4M6.5 5v12M11 1v20M15.5 7v8M20 9v4"/></svg><span>Play the tree</span></button>
+        <h1>Digital<br> <em>Garden</em></h1>
+        <p class="byline">Fran Abenza</p>
+        <nav aria-label="Selected works">
+          <button id="play" aria-pressed="false" class="entry" data-work="nocturne">
+            <small>01</small><span>Nocturne</span><em>Play the tree</em>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 9v2M6 5v10M10 2v16M14 7v6M18 9v2"/></svg>
+          </button>
+          <button class="entry" data-work="atlas"><small>02</small><span>Atlas of Matter</span><em>Explore in 3D</em><b>↗</b></button>
+          <button class="entry" data-work="vested"><small>03</small><span>Vested</span><em>Two players</em><b>↗</b></button>
+        </nav>
         <p id="hint" role="status"></p>
       </div>
-      <button id="scroll"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 1v23m-8-8 8 8 8-8"/></svg><span>Scroll to explore</span></button>
     </aside>
     <div id="tree">
       <canvas id="oil" aria-label="A windswept tree in a painted night sky"></canvas><canvas id="wind" aria-hidden="true"></canvas>
@@ -40,9 +41,9 @@
       <div id="ripples"></div>
     </div>
   </main>
-  <footer><span>Thinking Abacus · Copenhagen</span><button id="top">Back to the canopy ↑</button></footer>
+  <footer><span>Thinking Abacus · Copenhagen</span><button id="top">Back to top ↑</button></footer>
   <dialog aria-labelledby="modalName">
-    <div class="bar"><h2 id="modalName"></h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button></div>
+    <div class="bar"><h2 id="modalName"></h2><a id="open" target="_blank" rel="noopener">Open in new tab ↗</a><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button></div>
     <section id="inside"></section>
   </dialog>
   <noscript>Enable JavaScript to play the garden.</noscript>
