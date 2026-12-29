@@ -183,3 +183,5 @@ button { font: inherit; }
   html { scroll-behavior: auto; }
   .mosaic, .tile canvas, .tile-name { transition: none; }
 }
+
+.site-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:32px; }
