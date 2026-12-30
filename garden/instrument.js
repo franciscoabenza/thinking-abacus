@@ -127,7 +127,15 @@ function instrument(tree,blow){
     if(!touches.size)release(...point(e),performance.now()-touch.t,touch.angle)
   }
   tree.onpointercancel=e=>touches.delete(e.pointerId)
-  function toggle(enable){
+  // The first touch of the tree is already a note. The page keeps still under the finger.
+  tree.onclick=e=>{
+    if(on||e.target.closest('button'))return
+    const [x,y]=point(e)
+    toggle(true,true)
+    if(!on)return
+    strike(x,y);release(x,y,300,0)
+  }
+  function toggle(enable,touched=false){
     if(enable===on)return
     if(enable){
       try{
@@ -140,11 +148,11 @@ function instrument(tree,blow){
     }
     on=enable
     document.body.classList.toggle('playing',on)
-    $('#works').inert=on
+    document.body.classList.toggle('staged',on&&!touched)
     $('#play').setAttribute('aria-pressed',String(on))
     $('#play em').textContent=on?'Stop':'Play the tree'
-    $('#hint').textContent=on?(innerWidth<761?'Tap or drag across the tree':'Drag across the tree or use keys 1–9.'):''
-    if(on){
+    $('#hint').textContent=on&&!touched?(innerWidth<761?'Tap or drag across the tree':'Drag across the tree or use keys 1–9.'):''
+    if(on&&!touched){
       if(innerWidth<761)scrollTo({top:0,behavior:'instant'})
       note(5,ctx.currentTime,.5,.75,0)
       blow(688,330)
