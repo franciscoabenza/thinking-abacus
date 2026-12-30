@@ -4,8 +4,7 @@ const play=instrument($('#tree'),blow)
 const modal=$('dialog'),host=$('#inside')
 const works={
   nocturne:[70.8,12.4],
-  atlas:[32,43,'atlas.html'],
-  vested:[67,65,'../hackathon/vested/']
+  atlas:[32,43,'atlas.html']
 }
 for(const row of document.querySelectorAll('.entry')){
   const id=row.dataset.work
